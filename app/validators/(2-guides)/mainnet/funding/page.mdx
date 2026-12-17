@@ -7,7 +7,7 @@ import { Callout } from "nextra/components";
 
 # Funding & Bidding on Mainnet
 
-Before your Validator is considered for the active set, you must fund your account with the necessary amount of `$FLIP`, register it as a validator then signal to the chain that you want to start bidding.
+Before your Validator is considered for the active set, you must fund your account with at least the minimum validator stake of `$FLIP`, register it as a validator by accepting an [Operator's](/validators/delegation#operators) claim, register session keys, and signal to the chain that you want to start bidding.
 To fund your validator, head to the [Auctions](https://auctions.chainflip.io/operators) app and connect your Ethereum wallet with ERC-20 `$FLIP` balance.
 
 ## Adding Funds to your Validator Node
@@ -36,20 +36,24 @@ to sync all the blocks.
 
 ## Register Node as a Validator
 
-Registering your node as a validator requires the node's balance to be a minimum of 10% of the current minimum active bid (MAB).
+Every Validator must be managed by a governance-registered [Operator](/validators/delegation#operators) — independent validators are not permitted, and there is no standalone validator registration command.
+
+To register your node as a Validator:
+
+1. Ensure your funded Validator account holds at least the **minimum validator stake** (currently **20,000 `$FLIP`**), has no existing account role, and is not delegating.
+2. Have your Operator claim your Validator Account ID (via `claim_validator` in the [Operator App](https://auctions.chainflip.io/operators)).
+3. Accept the Operator's claim from your Validator node. This registers your account with the `Validator` role and links it to the Operator:
 
 ```bash copy
-sudo chainflip-cli --config-root /etc/chainflip register-account-role Validator
+sudo chainflip-cli --config-root /etc/chainflip validator accept-operator <OPERATOR_ID>
 ```
-
-After succesfully registering your node you should see the new node on "**My Nodes (legacy)**" page.
 
 ## Generate and Register Session Keys
 
 Registration gives your account access to Validator-specific commands on the State Chain. The first of these is to generate validator session keys in the node keystore and register them on-chain for block authorship:
 
 ```bash copy
-sudo chainflip-cli --config-root /etc/chainflip rotate
+sudo chainflip-cli --config-root /etc/chainflip validator rotate-keys
 ```
 
 ## Start Bidding
@@ -126,6 +130,7 @@ Similarly to redemptions, rebalancing is subject to certain restrictions:
 
 - The destination account must already exist: account creation through a rebalance operation is not possible.
   If the source account is currently bidding in an auction, the destination account must also be in a bidding state.
+- While an account holds the `Validator` role, rebalancing cannot take its balance below the **minimum validator stake** (currently **20,000 `$FLIP`**). Attempting an `--exact` transfer that would drop the balance below this threshold fails with `BelowRequiredStake`, and omitting `--exact` transfers only the balance above the required stake (and any bond or restricted funds). To transfer the remaining balance, [deregister the validator](#deregistration) first.
 - [Bound addresses](/validators/mainnet/funding#advanced-account-management) on the destination account must match the source account.
 - If the funds to be transferred are associated with a [restricted source address](/validators/mainnet/funding#restricted-balances), the transferred funds will have the same restrictions in the destination account.
 
@@ -181,13 +186,17 @@ On successful completion of this command, your node will cease to participate in
 
 ### Deregistration
 
-Before making a **final** redemption, your account must be deregistered:
+While an account holds the `Validator` role, redemptions (and rebalances) cannot reduce its balance below the **minimum validator stake** (currently **20,000 `$FLIP`**): an `--exact` redemption below that threshold fails with `BelowRequiredStake`, and a max redemption leaves the minimum validator stake in the account.
+
+Before making a **final** redemption to withdraw the remaining `$FLIP`, your account must be deregistered:
 
 ```bash copy
-sudo chainflip-cli validator deregister-account
+sudo chainflip-cli --config-root /etc/chainflip validator deregister-account
 ```
 
-Deregistration is not possible until your account has stopped bidding and is no longer a key holder for an active Epoch (usually this implies that at least one Epoch has passed since your account was last in the authority set).
+Deregistering removes the Validator from its Operator, purges its session keys, revokes its peer mapping and any GRANDPA vote delegation, and withdraws it from bidding if it is currently bidding (subject to the same auction-phase check as `stop-bidding`). Deregistration is refused while the Validator holds keys or is bonded (typically until at least one Epoch has passed since it was last in the authority set), during the auction phase while it is bidding, or while a rotation is in progress.
+
+> Note: Running `chainflip-cli validator remove-operator` (or having the Operator call `remove_validator`) also deregisters the Validator under the same restrictions, since every Validator must be managed by an Operator.
 
 ## Redemption Process in Auctions App
 
@@ -195,11 +204,11 @@ The redemption process is initiated via the [Chainflip Auctions App](https://auc
 
 In the Auctions App, select "Redeem". This will guide you through the process.
 
-You have two options. By default, the command will redeem the maximum available funds from your account, taking into account the bond.
+You have two options. By default, the command will redeem the maximum available funds from your account, taking into account the bond, any restricted balance, and — while still registered as a Validator — the minimum validator stake.
 
 **Example:**
 
-Imagine your account balance is **1000** `$FLIP` and the bond is **800** `$FLIP` (you have **200** `$FLIP` in rewards to harvest).
+Imagine your account balance is **1000** `$FLIP` and the bond is **800** `$FLIP` (you have **200** `$FLIP` in rewards to harvest, assuming the remaining balance stays above any required minimum stake).
 
 You can redeem **200** `$FLIP` minus the tax, to the Ethereum account `0xcf..cf` (**195** `$FLIP` net):
 
@@ -207,7 +216,7 @@ You can redeem **200** `$FLIP` minus the tax, to the Ethereum account `0xcf..cf`
 sudo chainflip-cli redeem 0xcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcf
 ```
 
-> Note: This is the command that redeems all available `$FLIP` so it is the one you run when decommissioning a Node and unbonding everything.
+> Note: This is the command that redeems all available `$FLIP` so it is the one you run after [deregistering](#deregistration) when decommissioning a Node and unbonding everything.
 
 Alternatively, you can specify an exact amount you wish to redeem, say **50** `$FLIP`:
 

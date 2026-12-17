@@ -30,27 +30,30 @@ Usage: chainflip-cli [OPTIONS] <COMMAND>
 Commands:
   broker                      Broker specific commands
   lp                          Liquidity provider specific commands
-  validator
-  redeem                      Request a redemption. After requesting the redemption, please proceed to the  to complete
-                              the redeeming process.
+  validator                   Validator specific commands
+  redeem                      Request a redemption. After requesting the redemption, please proceed to the Auctions App
+                              to complete the redeeming process.
+  rebalance                   Rebalance FLIP by transferring it to another account.
   bind-redeem-address         Irreversible action that restricts your account to only be able to redeem to the specified
                               address
   bind-executor-address       Irreversible action that restricts your account to only be able to execute registered
                               redemptions with the specified address
   get-bound-redeem-address    Shows the redeem address your account is bound to
   get-bound-executor-address  Shows the executor address your account is bound to
-  register-account-role       Set your account role to the Validator, Broker, Liquidity Provider
-  rotate                      Generate validator session keys in the node keystore and register them on-chain
-  stop-bidding                Stop bidding, thereby stop participating in auctions. [DEPRECATED - use \'validator
-                              stop-bidding\' instead]
+  rotate                      Rotate your session keys [DEPRECATED - use 'validator rotate-keys' instead]
+  delegate-grandpa-vote       Delegate your GRANDPA vote - generates a delegate key on the node if no key exists and
+                              delegates the vote to it
+  revoke-grandpa-delegation   Revoke your GRANDPA vote delegation
+  stop-bidding                Stop bidding, thereby stop participating in auctions. [DEPRECATED - use 'validator
+                              stop-bidding' instead]
   start-bidding               The account starts bidding for all future auctions, until it stops bidding. [DEPRECATED -
-                              use \'validator start-bidding\' instead]
+                              use 'validator start-bidding' instead]
   vanity-name                 Set a UTF-8 vanity name for your node (max length 64)
   pre-update-check            Check if it is safe to update your node/engine
-  generate-keys               Generates the private/public keys required to run a Chainflip node. For validators, these
-                              are the Node Key, Ethereum Key and Validator Key. The Validator Key and Ethereum Key can
-                              be recovered using the seed phrase. The Node Key does not control any funds and therefore
-                              doesn\'t need to be recoverable. It is generated independently of the seed phrase
+  generate-keys               Generates the private/public keys required to run a Chainflip validator node. These are
+                              the Node Key, Ethereum Key and Validator Key. The Validator Key and Ethereum Key can be
+                              recovered using the seed phrase. The Node Key does not control any funds and therefore
+                              doesn't need to be recoverable. It is generated independently of the seed phrase
   count-witnesses             Count how many validators witnessed a given callhash
   help                        Print this message or the help of the given subcommand(s)
 
@@ -60,4 +63,33 @@ Options:
       --state_chain.signing_key_file <STATE_CHAIN_SIGNING_KEY_FILE>
   -h, --help                                                         Print help
   -V, --version                                                      Print version
+```
+
+### Validator subcommands
+
+```bash copy
+./chainflip-cli validator --help
+```
+```sh
+Validator specific commands
+
+Usage: chainflip-cli validator <COMMAND>
+
+Commands:
+  deregister-account  De-register this validator account, leaving its operator. Refused while the validator holds keys
+                      or is bonded, during the auction phase while it is bidding, or during a rotation
+  rotate-keys         Rotate your session keys
+  start-bidding       Start bidding to participate in all future auctions
+  stop-bidding        Stop bidding, thereby stopping participation in auctions
+  set-max-bid         Set the maximum bid used in future auctions. Omit the amount to bid the full balance (the
+                      default)
+  accept-operator     Accept an operator's claim to manage this validator. This is the only way to become a validator:
+                      the operator must first claim this account, which must not have a role yet and must hold at least
+                      the minimum validator stake
+  remove-operator     Remove the operator from managing this validator. Every validator must have an operator, so this
+                      also de-registers the validator, with the same restrictions as `deregister-account`
+  help                Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help  Print help
 ```

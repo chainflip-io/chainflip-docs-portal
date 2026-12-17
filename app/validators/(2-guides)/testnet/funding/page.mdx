@@ -89,10 +89,16 @@ If you don't follow all of these steps, **your Validator cannot be selected to w
 
 First, make sure your node is fully synced! Otherwise the cli commands will likely fail.
 
-Register your account for the Validator role by running the following command:
+Every Validator must be managed by a governance-registered [Operator](/validators/delegation#operators) — independent validators are not permitted, and there is no standalone validator registration command.
+
+To register your account for the Validator role:
+
+1. Ensure your funded Validator account holds at least the **minimum validator stake**, has no existing account role, and is not delegating.
+2. Have your Operator claim your Validator Account ID (via `claim_validator`).
+3. Accept the Operator's claim on your Validator node, which registers your account as a Validator and links it to the Operator:
 
 ```bash copy
-sudo chainflip-cli --config-root /etc/chainflip register-account-role Validator
+sudo chainflip-cli --config-root /etc/chainflip validator accept-operator <OPERATOR_ID>
 ```
 
 > It may take some time in order to have the account activated as Validator after running the last command.
@@ -102,7 +108,7 @@ If everything worked, you should see a transaction hash, also known as an 'extri
 Registration gives your account access to Validator-specific commands on the State Chain. The first of these is to generate validator session keys in the node keystore and register them on-chain for block authorship:
 
 ```bash copy
-sudo chainflip-cli --config-root /etc/chainflip rotate
+sudo chainflip-cli --config-root /etc/chainflip validator rotate-keys
 ```
 
 If this succeeds, you should again see an extrinsic hash in the terminal.
@@ -179,6 +185,7 @@ Similarly to redemptions, rebalancing is subject to certain restrictions:
 
 - The destination account must already exist: account creation through a rebalance operation is not possible.
   If the source account is currently bidding in an auction, the destination account must also be in a bidding state.
+- While an account holds the `Validator` role, rebalancing cannot take its balance below the **minimum validator stake** (attempting an `--exact` transfer below this threshold fails with `BelowRequiredStake`, and omitting `--exact` leaves at least the required stake in the account). To transfer the remaining balance, [deregister the validator](#deregistration-and-account-deletion) first.
 - [Bound addresses](/validators/mainnet/funding#advanced-account-management) on the destination account must match the source account.
 - If the funds to be transferred are associated with a [restricted source address](/validators/mainnet/funding#restricted-balances), the transferred funds will have the same restrictions in the destination account.
 
@@ -243,7 +250,7 @@ The redemption process can be initiated via the [Chainflip Auctions App](https:/
 
 In the Auctions App, select "Redeem". This will guide you through the process.
 
-You have two options. By default, the command will redeem the maximum available funds from your account, taking into account the bond. For example, imagine your account balance is 1000 `tFLIP` and the bond is 800 `tFLIP`, the following would withdraw 195 `tFLIP` net of tax, to the Ethereum account `0xcf..cf`:
+You have two options. By default, the command will redeem the maximum available funds from your account, taking into account the bond, any restricted balance, and — while still registered as a Validator — the minimum validator stake. For example, imagine your account balance is 1000 `tFLIP` and the bond is 800 `tFLIP` (assuming the remaining balance stays above any required minimum stake), the following would withdraw 195 `tFLIP` net of tax, to the Ethereum account `0xcf..cf`:
 
 ```bash copy
 sudo chainflip-cli redeem 0xcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcf
@@ -269,13 +276,15 @@ You only need to click on 'Refund FLIP to your balance' and start the process ag
 
 Accounts are automatically deleted once all funds have been redeemed.
 
-Before making this final redemption, your account must be deregistered:
+While an account holds the `Validator` role, redemptions (and rebalances) cannot reduce its balance below the **minimum validator stake** (`BelowRequiredStake`). Before making a final redemption to withdraw the remaining `tFLIP`, your account must be deregistered:
 
 ```bash copy
-sudo chainflip-cli validator deregister-account
+sudo chainflip-cli --config-root /etc/chainflip validator deregister-account
 ```
 
-Deregistration is not possible until your account has stopped bidding and is no longer a key holder for an active Epoch (usually this implies that at least one Epoch has passed since your account was last in the authority set).
+Deregistering removes the Validator from its Operator, purges its session keys, revokes its peer mapping and any GRANDPA vote delegation, and withdraws it from bidding if it is currently bidding (subject to the same auction-phase check as `stop-bidding`). Deregistration is refused while the Validator holds keys or is bonded (typically until at least one Epoch has passed since it was last in the authority set), during the auction phase while it is bidding, or while a rotation is in progress.
+
+> Note: Running `chainflip-cli validator remove-operator` (or having the Operator call `remove_validator`) also deregisters the Validator under the same restrictions, since every Validator must be managed by an Operator.
 
 # Advanced Account Management
 

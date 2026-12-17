@@ -266,7 +266,7 @@ ExecStart=
 ExecStart=/usr/bin/chainflip-node \\
   --chain /etc/chainflip/berghain.chainspec.json \\
   --base-path /etc/chainflip/chaindata \\
-  --node-key-file /etc/chainflip/keys/node_key_file \\
+  --node-key-file /etc/chainflip/keys/state_chain_p2p_key \\
   --validator \\
   --database=paritydb \\
   --sync=full \\
@@ -310,7 +310,7 @@ To start the node, you would need the following options passed to the `chainflip
 chainflip-node \
   --chain=/path/to/chainflip/dir/berghain.chainspec.json \
   --base-path=/path/to/chainflip/dir/chaindata \
-  --node-key-file=/path/to/chainflip/dir/keys/node_key_file \
+  --node-key-file=/path/to/chainflip/dir/keys/state_chain_p2p_key \
   --validator \
   --sync=full \
   --database=paritydb \
@@ -328,11 +328,11 @@ curl https://repo.chainflip.io/chainspecs/berghain.chainspec.json -o berghain.ch
 
 # 4. Generating Validator Keys
 
-Validator nodes take actions on behalf of the Chainflip network, and all of these actions are authorised using cryptographic keys. Specifically, to run a validator node, you will need two private/public key pairs: an Ethereum key pair for interacting with Ethereum, and a Chainflip-native key pair for interacting with the State Chain.
+Validators use cryptographic keys to act on behalf of the Chainflip network. In this setup, a validator uses four key pairs. The engine uses the Ethereum key to sign transactions and pays the gas fees from the corresponding wallet. The Chainflip-native key signs transactions for the validator account on the State Chain. The remaining two key pairs give the node and the engine distinct identities when they connect to their respective peers.
 
 ## Validator Keys
 
-Generate and save the required keys using the following `chainflip-cli` command:
+Generate the three engine keys:
 
 ```bash copy
 sudo chainflip-cli generate-keys --path /etc/chainflip/keys
@@ -394,6 +394,12 @@ You must ensure that the public Ethereum address generated above has at least **
     Validator node. **Do not re-use this key elsewhere.**
 </Callout>
 
+Generate the node’s P2P key:
+
+```bash copy
+sudo chainflip-node key generate-node-key --file /etc/chainflip/keys/state_chain_p2p_key
+```
+
 ## Update Secret File Permissions
 
 The following commands will ensure that only the current user can read the files, and that the private keys are not available in your shell history:
@@ -402,36 +408,37 @@ The following commands will ensure that only the current user can read the files
 sudo chmod 600 /etc/chainflip/keys/ethereum_key_file
 sudo chmod 600 /etc/chainflip/keys/signing_key_file
 sudo chmod 600 /etc/chainflip/keys/node_key_file
+sudo chmod 600 /etc/chainflip/keys/state_chain_p2p_key
 history -c
 ```
 
 ## Final Checks
 
-The _private_ keys generated above should have been stored at the path provided to the `generate-keys` command. As a sanity check, make sure they are where you expect, and have the correct permissions.
-
-Run the following command:
+Verify that all four files exist and have owner-only permissions:
 
 ```bash copy
 ls -la /etc/chainflip/keys
 ```
 
-This should show that there are three freshly created files:
+`chainflip-cli generate-keys --path /etc/chainflip/keys` creates three files. Mount all three read-only **in the engine**.
 
-```log
-drwxr-xr-x 2 root root 4096 Nov 14 13:28 .
-drwxr-xr-x 5 root root 4096 Nov 14 13:38 ..
--rw------- 1 root root   64 Nov 14 13:28 ethereum_key_file
--rw------- 1 root root   64 Nov 14 13:28 node_key_file
--rw------- 1 root root   64 Nov 14 13:28 signing_key_file
-```
+- `signing_key_file` signs State Chain transactions for the validator account. Also mount it **in the CLI** for commands that sign transactions.
+- `ethereum_key_file` is the wallet key the engine uses to submit Ethereum transactions and pay gas fees.
+- `node_key_file` supplies the engine's P2P identity via `[node_p2p].node_key_file`.
+
+Mount the fourth file read-only **in the node**.
+
+- `state_chain_p2p_key` is the node's P2P key. Pass its path to `--node-key-file` and back up both P2P keys.
 
 ## Recovering Your Keys
 
-In case you lose access to your keys, you can recover the private keys using the seed phrase. Using the example phrase generated above:
+Use your seed phrase to recover the Ethereum and State Chain signing keys, as shown below.
 
 <Callout type="info">
-    Please note that the `Node Key` cannot be recovered, a new one will be
-    generated. This will result in a new peer id for your node.
+    The seed phrase cannot recover either P2P key. Running `chainflip-cli generate-keys`
+    creates a new `node_key_file`, giving the engine a new peer ID. The node's peer ID
+    changes if you replace its separate `state_chain_p2p_key`. Restore both files from
+    backup to keep the original peer IDs.
 </Callout>
 
 ```bash copy

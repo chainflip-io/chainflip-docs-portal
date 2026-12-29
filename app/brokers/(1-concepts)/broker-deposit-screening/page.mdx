@@ -16,11 +16,47 @@ Chainflip does not decide which deposits are risky. You analyse incoming transac
 
 ## How It Works
 
-1. Watch the source chain for incoming transactions. For deposit channels, [`broker_get_open_deposit_channels`](/brokers/broker-api/requests#broker_get_open_deposit_channels) lists the addresses to watch.
+1. Watch the source chain for incoming transactions. Deposit channels and vault swaps need [different monitoring](#finding-deposits-to-screen).
 2. Analyse each transaction.
 3. To reject one, call [`broker_mark_transaction_for_rejection`](/brokers/broker-api/requests#broker_mark_transaction_for_rejection) before the deposit is finalised.
 4. When validators witness the deposit, the State Chain finds the mark, skips the swap and schedules a refund.
 5. Follow the outcome with [`broker_subscribe_transaction_screening_events`](/brokers/broker-api/subscriptions#broker_subscribe_transaction_screening_events).
+
+## Finding Deposits to Screen
+
+Chainflip does not notify you of incoming deposits in time to screen them. You need to run your own process that watches each source chain you support.
+
+### Deposit Channels
+
+[`broker_get_open_deposit_channels`](/brokers/broker-api/requests#broker_get_open_deposit_channels) lists your open deposit addresses. Poll it regularly, and watch those addresses for incoming transfers.
+
+### Vault Swaps
+
+<Callout type="warning">
+Vault swaps do not use a deposit channel, so they never appear in `broker_get_open_deposit_channels`. If you only watch deposit channels, vault swaps made in your name go unscreened.
+</Callout>
+
+The user sends a vault swap directly to the Chainflip Vault, and can do so long after you encoded it. To screen vault swaps, you need your own infrastructure to watch the Vault on each source chain.
+
+[`broker_get_vault_addresses`](/brokers/broker-api/requests#broker_get_vault_addresses) returns the addresses to watch. The harder part is working out which of the incoming swaps are yours.
+
+#### Bitcoin
+
+Bitcoin is the simplest case. Vault swaps go to your [private channel](/brokers/broker-api/requests#broker_open_private_btc_channel) address, which is unique to you. Every vault swap sent there is yours, so there is nothing to decode: watch the address and screen each incoming transaction.
+
+The address changes when the Vault rotates. Refresh it regularly, and keep watching the previous address for a while after a rotation.
+
+#### Other Chains
+
+On all other chains, brokers share the same Vault. You need to decode the `cf_parameters` of each vault swap and check whether `broker_fee.account` is your account:
+
+| Source chain | What to watch | Where to find `cf_parameters` |
+| --- | --- | --- |
+| Ethereum, Arbitrum, BSC | `SwapNative`, `SwapToken`, `XCallNative` and `XCallToken` events from the Vault contract | The `cfParameters` field of the event |
+| Solana | New [swap event data accounts](/brokers/vault-swaps-api/solana#swap-event-data-account), listed in the Swap Endpoint's data account | The `cf_parameters` field of the account |
+| Tron | Transfers to the Vault address that carry a note | Inside the encoded note |
+
+`cf_parameters` is SCALE-encoded. See the [encoding reference](/brokers/vault-swaps-api/encoding-reference#chainflip-parameters-cf_parameters) for its structure.
 
 ## Which Deposits Can You Reject?
 

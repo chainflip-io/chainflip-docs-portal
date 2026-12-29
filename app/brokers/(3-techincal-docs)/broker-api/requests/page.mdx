@@ -227,6 +227,8 @@ Example output (success):
 
 Return all open deposit channels which are relevant for `broker_mark_transaction_for_rejection`, on Bitcoin, Ethereum, Arbitrum, Solana, Tron and BSC.
 
+Vault swaps do not use deposit channels, so they are not covered by this call. See [Finding Deposits to Screen](/brokers/broker-deposit-screening#finding-deposits-to-screen) for how to monitor them.
+
 Parameters:
 - `query`: Which deposit channels to take into account. Possible values are `Mine` and `All`.
 
@@ -258,6 +260,52 @@ Example output:
         { "chain": "Ethereum", "asset": "USDC" }
       ]
     ]
+  },
+  "id": 1
+}
+```
+
+## `broker_get_vault_addresses`
+
+Return the current Chainflip Vault addresses on each chain. Use these to [monitor vault swaps](/brokers/broker-deposit-screening#vault-swaps).
+
+Parameters: None
+
+Return (main fields; addresses are given as raw bytes, keyed by chain):
+- `ethereum`, `arbitrum`, `bsc`, `tron`: The Vault address on each chain.
+- `bitcoin`: A list of `[broker_account_id, address]` pairs, with the current private channel address of each broker.
+- `bitcoin_vault`: The main Bitcoin Vault address. Vault swaps use the private channel addresses instead.
+- `sol_swap_endpoint_program_data_account`: The Solana account that lists the open swap event data accounts.
+- `predicted_seconds_until_next_vault_rotation`: Estimated time until the next rotation, when the Bitcoin addresses change.
+
+Example input:
+
+```bash copy
+curl 'http://localhost:9944' \
+  -H 'accept: application/json' \
+  -H 'content-type: application/json' \
+  --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_get_vault_addresses"}' | jq
+```
+
+Example output (shortened):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "ethereum": { "Eth": [ ... ] },
+    "arbitrum": { "Arb": [ ... ] },
+    "bitcoin": [
+      [
+        "cFM8kRvLBXagj6ZXvrt7wCM4jGmHvb5842jTtXXg3mRHjrvKy",
+        { "Btc": [ ... ] }
+      ]
+    ],
+    "sol_swap_endpoint_program_data_account": { "Sol": [ ... ] },
+    "bitcoin_vault": { "Btc": [ ... ] },
+    "tron": { "Tron": [ ... ] },
+    "bsc": { "Bsc": [ ... ] },
+    "predicted_seconds_until_next_vault_rotation": 86400
   },
   "id": 1
 }

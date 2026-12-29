@@ -1,0 +1,56 @@
+---
+
+title: Deposit Screening
+
+description: How brokers can screen incoming deposits and reject the ones they do not want to process.
+
+---
+
+import { Callout } from "nextra/components";
+
+# Deposit Screening
+
+Brokers can screen the deposits made through them and reject any they do not want to process. A rejected deposit is refunded on the source chain instead of being swapped.
+
+Chainflip does not decide which deposits are risky. You analyse incoming transactions with a provider of your choice, and tell the State Chain which ones to reject.
+
+## How It Works
+
+1. Watch the source chain for incoming transactions. For deposit channels, [`broker_get_open_deposit_channels`](/brokers/broker-api/requests#broker_get_open_deposit_channels) lists the addresses to watch.
+2. Analyse each transaction.
+3. To reject one, call [`broker_mark_transaction_for_rejection`](/brokers/broker-api/requests#broker_mark_transaction_for_rejection) before the deposit is finalised.
+4. When validators witness the deposit, the State Chain finds the mark, skips the swap and schedules a refund.
+5. Follow the outcome with [`broker_subscribe_transaction_screening_events`](/brokers/broker-api/subscriptions#broker_subscribe_transaction_screening_events).
+
+## Which Deposits Can You Reject?
+
+You can reject a deposit if you are its primary broker:
+
+| Deposit type | Who can reject it |
+| --- | --- |
+| Deposit channel | The broker that opened the channel |
+| Vault swap | The primary broker encoded in the swap parameters |
+
+[Affiliates](/brokers/broker-affiliates) cannot reject deposits.
+
+Ownership is checked when the deposit is witnessed, not when you mark it. Marking another broker's transaction is accepted, but has no effect.
+
+<Callout type="info">
+The protocol also keeps a list of whitelisted brokers, who can reject any deposit on the supported chains. This includes other brokers' deposits and liquidity provider deposits.
+</Callout>
+
+## Supported Chains
+
+Screening is available for deposits on Bitcoin, Ethereum, Arbitrum, BSC, Tron and Solana. It is not available for Assethub.
+
+On Solana, deposit channels work differently: you mark the whole channel instead of a single transaction. Only the broker that opened the channel, or a whitelisted broker, can do this.
+
+## Timing
+
+- **Mark early.** A mark only takes effect if it is in place before validators have fully witnessed the deposit.
+- **Boosted deposits cannot be rejected.** Once a deposit has been [boosted](/protocol/boost), the swap has already started. If you offer boost, you need to mark the transaction before the boost happens.
+- **Marks expire after about one hour** if the deposit is not witnessed. Mark the transaction again to extend this.
+
+## Refunds
+
+Rejected deposits go to the refund address given in the deposit channel or vault swap parameters. Ingress and egress fees are deducted from the refund. If the remaining amount is too small to send, the refund fails.

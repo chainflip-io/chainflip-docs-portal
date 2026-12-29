@@ -187,17 +187,22 @@ Example output:
 
 ## `broker_mark_transaction_for_rejection`
 
-Request an incoming transaction to be rejected. Only available for bitcoin. This call will always succeed, but the transaction will
-only be refunded if it hasn't been witnessed on-chain yet. For un-boosted channels this means prior to 6 blocks confirmation, for boosted
-channels its prior to 1 block confirmation, i.e. only while the transaction is in the mempool. Also, a broker can only mark transactions
-going into its own deposit-channels for rejection.
+Request that an incoming deposit be rejected and refunded instead of swapped. Works for deposits to your own deposit channels and for vault swaps that name you as the primary broker.
+See [Deposit Screening](/brokers/broker-deposit-screening) for the rules on who can reject what, and until when.
 
 Parameters:
-- `tx_id`: The transaction id of the transaction to be rejected. Only bitcoin is supported, the transaction hash has to be specified as shown in
-the example below. Also, note that the byte order of the hash is *in reverse* to the usual representation in bitcoin block explorers.
+- `tx_id`: The transaction to reject, as an object with a single key naming the chain:
+  - `Bitcoin`: Transaction hash. The byte order is *reversed* compared to the usual representation in bitcoin block explorers.
+  - `Ethereum`, `Arbitrum`, `Bsc`, `Tron`: Transaction hash, as a `0x`-prefixed hex string.
+  - `Solana`: For vault swaps only. A `[swap_account, creation_slot]` pair: the base58 address of the vault swap's event data account, and the slot in which it was created.
+  - `SolanaDepositChannel`: For deposit channels only. The base58 deposit address. This marks the *whole channel*, not a single transaction.
 
 Return:
-- Nothing if transaction was successfully marked for rejection, error message otherwise.
+- Nothing if the request was accepted, error message otherwise.
+
+<Callout type="warning">
+An accepted request does not guarantee a rejection. Except for `SolanaDepositChannel`, ownership is not checked when you submit: marking a transaction that belongs to another broker succeeds but has no effect.
+</Callout>
 
 Example input:
 
@@ -220,13 +225,13 @@ Example output (success):
 
 ## `broker_get_open_deposit_channels`
 
-Return all deposit channels which have been opened and are relevant for `broker_mark_transaction_for_rejection`. Only returns bitcoin channels.
+Return all open deposit channels which are relevant for `broker_mark_transaction_for_rejection`, on Bitcoin, Ethereum, Arbitrum, Solana, Tron and BSC.
 
 Parameters:
 - `query`: Which deposit channels to take into account. Possible values are `Mine` and `All`.
 
 Return:
-- All currently open bitcoin deposit channels that match `query`.
+- `chain_accounts`: A list of `[address, asset]` pairs, one for each open deposit channel that matches `query`. Addresses are given as raw bytes, keyed by chain.
 
 Example input:
 
@@ -243,16 +248,15 @@ Example output:
 {
   "jsonrpc": "2.0",
   "result": {
-    "btc_chain_accounts": [
-      {
-        "Taproot": [ ... ]
-      },
-      {
-        "Taproot": [ ... ]
-      },
-      {
-        "Taproot": [ ... ]
-      }
+    "chain_accounts": [
+      [
+        { "Btc": [ ... ] },
+        { "chain": "Bitcoin", "asset": "BTC" }
+      ],
+      [
+        { "Eth": [ ... ] },
+        { "chain": "Ethereum", "asset": "USDC" }
+      ]
     ]
   },
   "id": 1

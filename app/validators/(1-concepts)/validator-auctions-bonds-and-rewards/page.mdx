@@ -28,8 +28,9 @@ Each such period between auctions is known as an Epoch. At the time of writing, 
 
 In order to be considered for an Authority Slot, validators must fulfil the following conditions:
 
+- The Validator must be registered under a governance-approved [Operator](/validators/delegation#operators) (independent validators are not permitted).
 - The Validator must be in a *bidding* state. The Validator's auction Bid is equal to their on-chain FLIP balance, or to their [maximum bid](#maximum-bid) if one is set and it is lower.
-- The Validator's account balances must be at least 20K FLIP.
+- The Validator's account balance must be at least the minimum validator stake (currently 20K FLIP).
 - The Validator must be running correctly configured Validator software, including the Chainflip Engine:
   - The Chainflip Engine must be at a compatible release version.
   - The Peer Mappings must be correctly configured.
@@ -40,7 +41,7 @@ In order to be considered for an Authority Slot, validators must fulfil the foll
 Auctions begin halfway between the start and the expected end of an Epoch. During Auctions:
 
 - **Bidding Validators** commit their FLIP balance to the auction for its duration and may not change their state to Non-Bidding.
-- **Non-Bidding Validators** (without a current bond) can redeem funds as normal, and *can* change their state to bidding at any time, including during the auction.
+- **Non-Bidding Validators** (without a current bond) can redeem funds down to the minimum validator stake (deregistering is required to withdraw the rest), and *can* change their state to bidding at any time, including during the auction.
 - **All Validators** can add extra funds at any time.
 - **Operators** may not update their settings such as commission.
 
@@ -101,7 +102,7 @@ There is also a minimum set size, which if reached will cause the KeyGen to be a
 
 ## Bonds
 
-Once the Auction is resolved, KeyGen is successful, and the Authority Set rotates, all successful Authorities for the new Epoch are **Bonded** to the value of the Minimum Active Bid of that auction. Delegators are similarly bonded according to their bid contributions. Any amount staked in excess of the **Bond** at the conclusion of an Auction can be withdrawn by the bidder between Auctions.
+Once the Auction is resolved, KeyGen is successful, and the Authority Set rotates, all successful Authorities for the new Epoch are **Bonded** to the value of the Minimum Active Bid of that auction. Delegators are similarly bonded according to their bid contributions. Any amount staked in excess of the **Bond** (and, for registered Validators, the minimum validator stake) at the conclusion of an Auction can be withdrawn by the bidder between Auctions.
 
 Validators selected from the Secondary set or who have been [slashed](/validators/reputation-and-slashing) may have a balance lower than the bonded amount. This means they will not be able to make any withdrawals until they have a balance in excess of their Bond, or the Bond is lifted through retirement or losing an Auction.
 

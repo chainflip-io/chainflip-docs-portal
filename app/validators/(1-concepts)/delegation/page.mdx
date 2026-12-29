@@ -10,14 +10,18 @@ import { Callout } from "nextra/components";
 
 # Delegation
 
-Validators can accept [delegated FLIP](/protocol/delegation) to increase their chances of winning Authority slots during the [Auction](/validators/validator-auctions-bonds-and-rewards).
+Validators must be managed by a registered [Operator](#operators) and can accept [delegated FLIP](/protocol/delegation) through their Operator to increase their chances of winning Authority slots during the [Auction](/validators/validator-auctions-bonds-and-rewards).
 
-In order to start benefitting from delegated stake, a Validator must be linked to an [Operator](#operators).
+<Callout type="info">
+    **No independent validators:** Every Validator must be managed by a governance-registered Operator. Accepting an Operator's claim is the only way to register an account as a Validator.
+</Callout>
 
 
 ## Operators
 
-An Operator account is an entity that manages a set of one or more Validators. The main reason for creating an Operator account is that it enables your managed Validators to benefit from delegated bids.
+An Operator account is a governance-registered entity that manages a pool of up to **20** Validators and vouches for the Validators it onboards. Managed Validators can also benefit from delegated bids submitted to their Operator.
+
+Because Operators vouch for the Validator nodes joining the network, **Operator accounts can only be registered by Governance** (via the `register_operator` extrinsic). Self-registration as an Operator is not permitted.
 
 The Operator determines the delegation fee that is levied on delegated funds, and has the power to block or allow specific delegators.
 
@@ -25,42 +29,53 @@ The Operator determines the delegation fee that is levied on delegated funds, an
 
 Most of the following functionality is accessible via the [Operator App](https://auctions.chainflip.io/operators).
 
-Operators manage some settings related to delegation:
+Operators manage settings related to delegation (which cannot be changed during the auction phase):
 
 - `fee_bps`: `integer`
-This is the fee that will be taken from the delegators' share of rewards, measured in basis points (0.01%).
+This is the fee that will be taken from the delegators' share of rewards, measured in basis points (0.01%), subject to a minimum rate (15% at the time of writing).
 - `delegation_acceptance`: `Allow` | `Deny`
-This determines if delegation is allowed or denied by default. If set to `Deny`, then delegators must explicitly be `allow`ed. If set to `Allow`, then delegators can can delegate freely unless they are `block`ed.
+This determines if delegation is allowed or denied by default. If set to `Deny`, then delegators must explicitly be `allow`ed. If set to `Allow`, then delegators can delegate freely unless they are `block`ed.
 
-Operators need to set a **Vanity Name** when first registering. This serves as a user-friendly identifier for prospective delegators.
+Operators also have a **Vanity Name** set when Governance registers the account. This serves as a user-friendly identifier for prospective delegators.
 
 Furthermore, Operators have exclusive access to the following extrinsics:
 
-- `claim_validator`: for claiming Validator accounts to be managed.
+- `claim_validator`: Claims an existing, **unregistered** State Chain account to be managed by this Operator (up to a maximum of 20 managed Validators). The claimed account must already exist on-chain (i.e. be funded) and must not already have an account role.
+- `remove_validator`: Removes a managed Validator from the Operator (also callable by the Validator itself via `chainflip-cli validator remove-operator`). Because every Validator must be managed by an Operator, **this also deregisters the Validator** — withdrawing it from bidding if active, revoking its peer mapping and any GRANDPA vote delegation, and purging its session keys. Refused while the Validator holds keys or is bonded, during the auction phase while it is bidding, or while a rotation is in progress.
 - `block_delegator`:
-When defaulting to `Allow`, adds the operator the blocklist.
-When defaulting to `Deny`, removes the operator from the allowlist.
+When defaulting to `Allow`, adds the delegator to the blocklist.
+When defaulting to `Deny`, removes the delegator from the allowlist.
 - `allow_delegator`:
-When defaulting to `Deny`, adds the operator the allowlist.
-When defaulting to `Allow`, removes the operator from the blocklist.
-- `deregister_as_operator`: Allows the operator to deregister and reclaim any remaining $FLIP in their account.
+When defaulting to `Deny`, adds the delegator to the allowlist.
+When defaulting to `Allow`, removes the delegator from the blocklist.
+- `deregister_as_operator`: Deregisters the Operator **along with every Validator it manages**, and undelegates all of its delegators. Bidding validators are withdrawn from the auction, and their peer mappings, GRANDPA delegations, and session keys are cleaned up. Refused while any managed Validator holds keys (`OperatorStillActive`), during the auction phase if any managed Validator is bidding, or while a rotation is in progress. All accounts keep their funds.
 
 <Callout type="info">
-    In order to `block` or `allow` an account, it must exist on the State Chain!
+    In order to `claim_validator`, `block_delegator`, or `allow_delegator` on an account, that account must already exist on the State Chain!
 </Callout>
 
 ### Setting Up
 
-1. Create and Fund a new State Chain Account.
-2. Register the account as an Operator:
- - set your preferred commission, subject to a minimum rate (15% at the time of writing).
- - set your default acceptance: either `deny` or `accept`.
- - set your Vanity Name to make it easier for prospective delegators to identify you.
-3. `Claim` your Validators. The claimed account must be a registered Validator.
-4.
-Each Validator now must accept the Operator's claim by submitting the `accept_operator` extrinsic. This can be done using the `chainflip-cli` on the Validator node:
+1. Create and fund a new State Chain Account for the Operator.
+2. **Request Operator registration through Governance:** Governance registers vetted Operators via `register_operator` with:
+   - your preferred commission (`fee_bps`), subject to the minimum rate (15% at the time of writing).
+   - your default acceptance: either `Deny` or `Allow`.
+   - your Vanity Name to make it easier for prospective delegators to identify you.
+3. Fund each Validator account so that it exists on the State Chain and holds at least the **minimum validator stake** (currently 20,000 `$FLIP` on Mainnet). The account must **not** already hold a role and must **not** be delegating.
+4. From the Operator account, claim each unregistered Validator account using `claim_validator` (for example via the [Operator App](https://auctions.chainflip.io/operators)).
+5. Each Validator must accept the Operator's claim by submitting the `accept_operator` extrinsic. This can be done using `chainflip-cli` on the Validator node:
 
- ```sh
- chainflip-cli validator accept-operator <OPERATOR_ID>
-    ```
+```sh
+chainflip-cli validator accept-operator <OPERATOR_ID>
+```
+
+Accepting the claim registers the account with the `Validator` role and links it to the Operator. This is the **only** way to register a new Validator account.
+
+### Leaving an Operator
+
+Because every Validator must have an Operator, leaving an Operator always deregisters the Validator:
+
+- A Validator can run `chainflip-cli validator remove-operator` or `chainflip-cli validator deregister-account`, or the Operator can call `remove_validator`.
+- All three deregister the Validator under the same conditions: the call is refused while the Validator holds keys or is bonded, during the auction phase while it is bidding, or during a rotation. The Validator keeps its funds.
+- To move a Validator to a different Operator, deregister it first (so it becomes unregistered), then have the new Operator claim it and accept the new claim with `chainflip-cli validator accept-operator <NEW_OPERATOR_ID>`.
 

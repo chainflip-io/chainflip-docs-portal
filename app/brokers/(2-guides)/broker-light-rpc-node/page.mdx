@@ -179,32 +179,37 @@ The main goal of Broker light-rpc mode is to enable brokers to track only latest
 
 * The first step is to inject the **Broker Signing Key** inside the chainflip node. This can be achieved using this command
 ```bash
-/usr/local/bin/chainflip-node key insert \
+chainflip-node key insert \
         --chain=/etc/chainflip/berghain.chainspec.json \
         --base-path=/etc/chainflip/chaindata \
-        --suri=0x$$(cat /etc/chainflip-keys/broker/signing_key_file) \
+        --suri=0x$(cat /etc/chainflip-keys/broker/signing_key_file) \
         --key-type=brok \
         --scheme=sr25519
 ```
 NB: please change `/etc/chainflip-keys/broker/signing_key_file` with location of your broker signing key file
 
+> For the Perseverance testnet, install `chainflip-node` from the [Perseverance APT repo](/validators/testnet/validator-setup#download-binaries-via-apt-repo) and use `--chain=/etc/chainflip/perseverance.chainspec.json` in both this command and the next one.
+
 * Then run the node in **light-rpc mode**, by simply calling the `chainflip-node` binary with some special command line arguments that makes the node prune blocks minimising disk space.
 This will require about 20GB of disk space.
 
 ```bash
-/usr/local/bin/chainflip-node \
+chainflip-node \
         --base-path=/etc/chainflip/chaindata \
         --chain=/etc/chainflip/berghain.chainspec.json \
         --max-runtime-instances=32 \
         --rpc-cors=all \
         --rpc-methods=safe \
-        --rpc-external \
         --sync=light-rpc \
         --blocks-pruning=128 \
         --state-pruning=128 \
         --disable-log-color \
         --log info,grandpa=error,runtime::grandpa=off,aura=error,babe=error,txpool::api=error
 ```
+<Callout type="warning">
+  This command only accepts RPC connections from the same machine. If you need remote access, add `--rpc-external` and restrict who can reach the port, for example with a firewall or private network. Don't rely on `--rpc-methods=safe`: it does not block the Broker RPCs that sign with your key.
+</Callout>
+
 If you inspect the above command we achieve disk space-saving by a combination of methods:
 * Enabling Chainflip special light-rpc sync mode using: `--sync=light-rpc`
 * Setting the number of blocks data to prune to 128 using: `--blocks-pruning=128`

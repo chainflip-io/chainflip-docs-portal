@@ -74,7 +74,7 @@ Return:
 <details>
 <summary>Example</summary>
 ```sh
-wscat -c ws://localhost:9944 -x '{ "id": 1, "jsonrpc": "2.0", "method": "lp_subscribe_order_fills"}'
+wscat -c ws://localhost:9944 -w 20 -x '{ "id": 1, "jsonrpc": "2.0", "method": "lp_subscribe_order_fills"}'
 ```
 ```json
 {

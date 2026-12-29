@@ -129,10 +129,10 @@ There are two recommended approaches to encode this data to avoid manual encodin
 
 <Callout type="info">
     Note there are two variants of this RPC call:
-    - `broker_encode_cf_parameters` is exposed by the Broker API.
-    - `cf_encode_cf_parameters` is exposed by the Chainflip Node.
+    - `broker_encode_cf_parameters` is exposed by a [Broker Light-RPC node](/brokers/broker-light-rpc-node).
+    - `cf_encode_cf_parameters` is exposed by any Chainflip node.
 
-    Both of the above behave identically, the only difference is that the `cf_` variant requires the `broker_id` field to be populated explicitly, whereas the `broker_` variant adds the ID configured in the Broker API.
+    Both of the above behave identically, the only difference is that the `cf_` variant requires the `broker_id` field to be populated explicitly, whereas the `broker_` variant uses the account of the Broker key in the node's keystore.
 
 </Callout>
 

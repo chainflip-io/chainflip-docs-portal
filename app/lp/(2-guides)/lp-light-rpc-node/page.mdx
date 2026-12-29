@@ -13,6 +13,8 @@ import { Tabs } from 'nextra/components'
 As of version `1.12.0`, to call the LP RPC endpoints, you must run your own LP Light RPC node. Operating a Chainflip light-RPC node is straightforward and resource-efficient.
 The LP light-rpc node is just a normal Chainflip node running in a specialized `--sync light-rpc` mode. Your LP account key must be injected in the node's keystore to be able to expose the LP RPC endpoints and submit extrinsics.
 
+<img src="/light-rpc/new-lp-light-rpc.png" alt="LP Light-RPC node" />
+
 This `light-rpc` mode prunes older blocks and permits querying only recent blocks, significantly reducing disk space requirements compared to running a full node. The recommended minimum requirements for running a light-rpc node include:
 * 2 vCPU
 * 4 GB RAM
@@ -166,25 +168,6 @@ curl -H "Content-Type: application/json" \
 wscat -c ws://localhost:9944 -x '{ "id": 1, "jsonrpc": "2.0", "method": "lp_subscribe_order_fills"}'
 ```
 
-
-## Migrating from LP-API Binary
-
-If you're upgrading from a previous version that used separate LP API binary service, the new LP light-rpc mode provides a simplified architecture where all APIs are exposed directly onto the rpc node.
-There are no additional steps that are required from your side because all the same endpoints are exposed on the rpc node. All you have to do is:
-
-* Make sure that your LP key is in the right location so that it can be properly injected into the node's keystore. Follow the steps in [LP account key](#lp-account-key)
-* Redirect all your bots or external services from the old binary port to the new light-rpc node port.
-
-To give you a better idea of the new architecture, here is a visual comparison of the old and new architecture:
-
-* Before version `1.12.0`, you needed to run 2 services: the LP API binary and an RPC node. The signing key is injected into the LP API binary's keystore.
-
-<img src="/light-rpc/old-lp-api-rpc.png" alt="LP API binary and RPC node" />
-
-
-* As of version `1.12.0`, the LP and general RPCs are consolidated as part of the node itself. the signing key is injected into the node's keystore on startup.
-
-<img src="/light-rpc/new-lp-light-rpc.png" alt="LP Light-RPC node" />
 
 ## Running the LP light-rpc node using `chainflip-node` binary
 

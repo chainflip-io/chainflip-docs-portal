@@ -172,6 +172,7 @@ export default {
       'broker-vault-swaps': '',
       'broker-account': '',
       'broker-affiliates': '',
+      'broker-deposit-screening': '',
       __: {
         type: 'separator',
         title: 'Guides',

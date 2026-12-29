@@ -20,9 +20,14 @@ Parameters: None
 Return:
 - A websocket subscription for transaction screening events. It sends notifications about all screening events, i.e. not filtered by broker.
 There are the following event types:
- - `TransactionRejectionRequestReceived`
- - `TransactionRejectedByBroker`
- - `TransactionRejectionRequestExpired`
+ - `TransactionRejectionRequestReceived`: A broker marked a transaction for rejection.
+ - `ChannelRejectionRequestReceived`: A broker marked a whole deposit channel for rejection.
+ - `TransactionRejectedByBroker`: A deposit was rejected and its refund is being broadcast.
+ - `TransactionRejectionRequestExpired`: A marked transaction was not witnessed in time, and the mark was removed.
+
+Events are grouped by chain: `btc_events`, `eth_events`, `arb_events`, `sol_events`, `tron_events` and `bsc_events`.
+
+See [Deposit Screening](/brokers/broker-deposit-screening) for how these fit together.
 
 Example input (the `websocat` utility is useful for testing websocket subscriptions):
 
@@ -49,7 +54,12 @@ Example subscription message:
             "tx_id": "0x8c985d3252aa7d02fade82c55e3423c583d09f544acf80c4116987ed3a5d8b7d"
           }
         }
-      ]
+      ],
+      "eth_events": [],
+      "arb_events": [],
+      "sol_events": [],
+      "tron_events": [],
+      "bsc_events": []
     }
   }
 }

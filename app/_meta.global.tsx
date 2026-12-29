@@ -132,10 +132,6 @@ export default {
         href: '/lp-light-rpc-node',
         title: <span className="badge-success after:content-['New']">LP Light-RPC node</span>,
       },
-      'running-lp-api': {
-        href: '/lp/running-lp-api',
-        title: <span className="badge-danger after:content-['Deprecated']">LP-API binary</span>,
-      },
       'how-boost-works': '',
       ___: {
         type: 'separator',
@@ -184,10 +180,6 @@ export default {
       'broker-light-rpc-node': {
         href: '/broker-light-rpc-node',
         title: <span className="badge-success after:content-['New']">Broker Light-RPC node</span>,
-      },
-      'running-broker-api': {
-        href: '/running-broker-api',
-        title: <span className="badge-danger after:content-['Deprecated']">Broker-API binary</span>,
       },
       'how-to-use-chainflip-sdk': '',
       ___: {

@@ -13,6 +13,8 @@ import { Callout, Tabs } from 'nextra/components'
 As of version `1.12.0`, to call the Broker RPC endpoints, you must run your own Broker Light RPC node. Operating a Chainflip light-RPC node is straightforward and resource-efficient.
 The Broker light-rpc node is just a normal Chainflip node running in a specialized `--sync light-rpc` mode. Your Broker account key must be injected in the node's keystore to be able to expose the Broker RPC endpoints and submit extrinsics.
 
+<img src="/light-rpc/new-broker-light-rpc.png" alt="Broker Light-RPC node" />
+
 This `light-rpc` mode prunes older blocks and permits querying only recent blocks, significantly reducing disk space requirements compared to running a full node. The recommended minimum requirements for running a light-rpc node include:
 * 2 vCPU
 * 4 GB RAM
@@ -168,26 +170,6 @@ curl -H "Content-Type: application/json" \
 wscat -c ws://localhost:9944 -w 20 -x '{ "id":1, "jsonrpc":"2.0", "method":"cf_subscribe_scheduled_swaps", "params":{ "base_asset":{ "chain":"Ethereum", "asset":"USDT" }, "quote_asset":{ "chain":"Ethereum", "asset":"USDC" } }}'
 ```
 
-## Migrating from Broker-API Binary
-
-If you're upgrading from a previous version that used a separate Broker API binary service, the new Broker light-rpc mode provides a simplified architecture where all APIs are exposed directly onto the rpc node.
-There are no additional steps that are required from your side because all the same endpoints are exposed on the rpc node. All you have to do is:
-
-* Make sure that your Broker key is in the right location so that it can be properly injected into the node's keystore. Follow the steps in [Broker account key](#broker-account-key)
-* Redirect all your bots or external services from the old binary port to the new light-rpc node port.
-
-To give you a better idea of the new architecture, here is a visual comparison of the old and new architecture:
-
-* Before version `1.12.0`, you needed to run 2 services: the Broker API binary and an RPC node. The signing key is injected into the Broker API binary's keystore.
-
-<img src="/light-rpc/old-broker-rpc.png" alt="Broker API binary and RPC node" />
-
-
-* As of version `1.12.0`, the Broker and general RPCs are consolidated as part of the node itself. the signing key is injected into the node's keystore on startup.
-
-<img src="/light-rpc/new-broker-light-rpc.png" alt="Broker Light-RPC node" />
-
-
 ## Running the Broker light-rpc node using `chainflip-node` binary
 
 This section is for users who do not want to use Docker compose, and want to directly use `chainflip-node` binary compiled from source code or obtained using `apt`.
@@ -197,32 +179,37 @@ The main goal of Broker light-rpc mode is to enable brokers to track only latest
 
 * The first step is to inject the **Broker Signing Key** inside the chainflip node. This can be achieved using this command
 ```bash
-/usr/local/bin/chainflip-node key insert \
+chainflip-node key insert \
         --chain=/etc/chainflip/berghain.chainspec.json \
         --base-path=/etc/chainflip/chaindata \
-        --suri=0x$$(cat /etc/chainflip-keys/broker/signing_key_file) \
+        --suri=0x$(cat /etc/chainflip-keys/broker/signing_key_file) \
         --key-type=brok \
         --scheme=sr25519
 ```
 NB: please change `/etc/chainflip-keys/broker/signing_key_file` with location of your broker signing key file
 
+> For the Perseverance testnet, install `chainflip-node` from the [Perseverance APT repo](/validators/testnet/validator-setup#download-binaries-via-apt-repo) and use `--chain=/etc/chainflip/perseverance.chainspec.json` in both this command and the next one.
+
 * Then run the node in **light-rpc mode**, by simply calling the `chainflip-node` binary with some special command line arguments that makes the node prune blocks minimising disk space.
 This will require about 20GB of disk space.
 
 ```bash
-/usr/local/bin/chainflip-node \
+chainflip-node \
         --base-path=/etc/chainflip/chaindata \
         --chain=/etc/chainflip/berghain.chainspec.json \
         --max-runtime-instances=32 \
         --rpc-cors=all \
         --rpc-methods=safe \
-        --rpc-external \
         --sync=light-rpc \
         --blocks-pruning=128 \
         --state-pruning=128 \
         --disable-log-color \
         --log info,grandpa=error,runtime::grandpa=off,aura=error,babe=error,txpool::api=error
 ```
+<Callout type="warning">
+  This command only accepts RPC connections from the same machine. If you need remote access, add `--rpc-external` and restrict who can reach the port, for example with a firewall or private network. Don't rely on `--rpc-methods=safe`: it does not block the Broker RPCs that sign with your key.
+</Callout>
+
 If you inspect the above command we achieve disk space-saving by a combination of methods:
 * Enabling Chainflip special light-rpc sync mode using: `--sync=light-rpc`
 * Setting the number of blocks data to prune to 128 using: `--blocks-pruning=128`

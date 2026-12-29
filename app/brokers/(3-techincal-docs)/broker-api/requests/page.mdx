@@ -50,7 +50,7 @@ Return:
 - `null` if successful, otherwise an error.
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_register_account"}' | jq
@@ -74,7 +74,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_withdraw_fees", "params": {"asset": {"chain": "Ethereum", "asset": "ETH"}, "destination_address": "0xabababababababababababababababababababab"}}' | jq
@@ -116,7 +116,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_bind_fee_withdrawal_address", "params": {"address": "0xabababababababababababababababababababab"}}' | jq
@@ -145,7 +145,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_link_recovery_account", "params": {"recovery_account": "cFPS1XY681MaJZUKMQ1fEwThFGZveDkpgkwinsJRC24sRG1MR"}}' | jq
@@ -169,7 +169,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_recovery_account"}' | jq
@@ -202,7 +202,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_mark_transaction_for_rejection", "params": {"tx_id": {"Bitcoin": "0x736c159fec96ea84b8eceb49258019625a17e68ab981a3a674261e1df00a0482"}}}' | jq
@@ -231,7 +231,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_get_open_deposit_channels", "params": {"query": "Mine"}}' | jq
@@ -392,7 +392,7 @@ curl -H "Content-Type: application/json" -d '{
         "nulldata_payload": "0x0001abababababababababababababababababababab00000000000000000000000000000000000001000200000000",
         "deposit_address": "bcrt1phs8wzjf79ga4y04ses8alz4dgjlz0jdx0r8uat6w04e5xcvqtqkqe4rx3c"
     }]
-}' http://localhost:10997
+}' http://localhost:9944
 ```
 
 Example output:
@@ -522,7 +522,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_register_affiliate", "params": {"withdrawal_address": "0x3499b9b27ec38fe019299498958c451d294f6b5e"}}' | jq
@@ -555,7 +555,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_affiliate_withdrawal_request", "params": {"affiliate_account_id": "cFPS1XY681MaJZUKMQ1fEwThFGZveDkpgkwinsJRC24sRG1MR"}}' | jq
@@ -598,7 +598,7 @@ Return:
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_deregister_affiliate", "params": {"affiliate_account_id": "cFPS1XY681MaJZUKMQ1fEwThFGZveDkpgkwinsJRC24sRG1MR"}}' | jq
@@ -628,7 +628,7 @@ Return: Array of registered Affiliate Account IDs and Affiliate Details: `[[<Aff
 Example input:
 
 ```bash copy
-curl 'http://localhost/' \
+curl 'http://localhost:9944' \
   -H 'accept: application/json' \
   -H 'content-type: application/json' \
   --data-raw '{"id": 1, "jsonrpc": "2.0", "method": "broker_get_affiliates", "params": []}' | jq

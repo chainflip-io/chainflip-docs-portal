@@ -49,7 +49,7 @@ curl -H "Content-Type: application/json" -d '{
     "asset":{"chain":"Bitcoin","asset":"BTC"},
     "boost_fee": 10
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -101,7 +101,7 @@ curl -H "Content-Type: application/json" -d '{
     "asset":{"chain":"Bitcoin","asset":"BTC"},
     "boost_fee": 10
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -150,7 +150,7 @@ curl -H "Content-Type: application/json" -d '{
     "chain": "Ethereum",
     "address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
   }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -190,7 +190,7 @@ curl -H "Content-Type: application/json" -d '{
     "asset": "ETH",
     "destination_address": "0xcfE27Ce6D57B81Ea86046aD1789104E5B7F0a2E7"
   }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -232,7 +232,7 @@ curl -H "Content-Type: application/json" -d '{
         "asset": "ETH",
         "destination_account": "5GBa2utuhVfFpQePwTsWT9aTF4vDLV326dgrr8iJJZj9fXnT"
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -309,7 +309,7 @@ curl -H "Content-Type: application/json" -d '{
             }
         }
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -413,7 +413,7 @@ curl -H "Content-Type: application/json" -d '{
             }
         }
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -510,7 +510,7 @@ curl -H "Content-Type: application/json" -d '{
             "increase": "0x100000"
         }
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -608,7 +608,7 @@ curl -H "Content-Type: application/json" -d '{
         "tick": 50,
         "sell_amount": "0x100000"
     }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -661,7 +661,7 @@ curl -H "Content-Type: application/json" -d '{
   "jsonrpc": "2.0",
   "method": "lp_free_balances",
   "params": []
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -707,7 +707,7 @@ curl -H "Content-Type: application/json" -d '{
   "jsonrpc": "2.0",
   "method": "lp_get_open_swap_channels",
   "params": []
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -830,7 +830,7 @@ curl -H "Content-Type: application/json" \
            "method": "lp_request_redemption",
            "params": ["0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"]
          }' \
-     http://localhost:10589
+     http://localhost:9944
 ```
 
 Redeem an exact [`amount`](/lp/lp-api/types#amount):
@@ -847,7 +847,7 @@ curl -H "Content-Type: application/json" \
              "executor_address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
            }
          }' \
-     http://localhost:10589
+     http://localhost:9944
 ```
 </details>
 
@@ -874,7 +874,7 @@ curl -H "Content-Type: application/json" -d '{
   "params": {
     "at": "0xc65c18f81c4a9b1b5cd7e203f09eaa2288b44771e13d43791e1319a2695c72e9"
   }
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -1000,7 +1000,7 @@ curl -H "Content-Type: application/json" -d '{
   "jsonrpc":"2.0",
   "method": "lp_cancel_all_orders",
   "params": []
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 ```json
 {
@@ -1367,7 +1367,7 @@ curl -H "Content-Type: application/json" -d '
       },
       "id":0
    }]}
-}' http://localhost:10589
+}' http://localhost:9944
 ```
 
 ```json
@@ -1486,7 +1486,7 @@ curl -H "Content-Type: application/json" -d '{"id":1, "jsonrpc":"2.0", "method":
 		"number_of_chunks": 2,
 		"chunk_interval": 2
 	}
-}}' localhost:10589
+}}' localhost:9944
 
 
 ```

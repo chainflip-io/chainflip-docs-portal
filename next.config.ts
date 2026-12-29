@@ -16,6 +16,16 @@ const nextConfig = withNextra({
   },
   redirects: async () => [
     {
+      source: '/brokers/running-broker-api',
+      destination: '/brokers/broker-light-rpc-node',
+      permanent: true,
+    },
+    {
+      source: '/lp/running-lp-api',
+      destination: '/lp/lp-light-rpc-node',
+      permanent: true,
+    },
+    {
       source: '/docs/guide/:slug(typescript|latex|tailwind-css|mermaid)',
       destination: '/docs/advanced/:slug',
       permanent: true,

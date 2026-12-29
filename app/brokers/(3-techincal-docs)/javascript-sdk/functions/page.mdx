@@ -529,7 +529,7 @@ type DepositAddressResponseV2 = {
 
 ### Configure a broker
 
-A broker is required to open deposit channels. Configure the URL of your own [Broker API](/brokers/running-broker-api)
+A broker is required to open deposit channels. Configure the URL of your own [Broker Light-RPC node](/brokers/broker-light-rpc-node)
 to earn [broker fees](/brokers#broker-fees) or use [affiliates](/brokers/broker-affiliates).
 
 ```typescript copy
@@ -764,7 +764,7 @@ The `vaultSwapRequest` object describes the swap for which the vault swap data i
 <Callout type="info">
   The `brokerAccount` parameter was removed. To encode vault swaps for your own
   broker account, initialize the SDK with the `url` of your [Broker
-  API](/brokers/running-broker-api).
+  Light-RPC node](/brokers/broker-light-rpc-node).
 </Callout>
 
 ### Result type

@@ -74,12 +74,7 @@ Return:
 <details>
 <summary>Example</summary>
 ```sh
-curl -H "Content-Type: application/json" -d '{
-  "id": 1,
-  "jsonrpc": "2.0",
-  "method": "lp_subscribe_order_fills",
-  "params": []
-}' http://localhost:10589
+wscat -c ws://localhost:9944 -w 20 -x '{ "id": 1, "jsonrpc": "2.0", "method": "lp_subscribe_order_fills"}'
 ```
 ```json
 {
